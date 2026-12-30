@@ -239,7 +239,7 @@ On Windows, use `mvnw.cmd test`.
 
 The opt-in integration test exercises HTTP requests against a running Spring Boot application and a dedicated MongoDB test database. The provided integration scripts use Docker Compose and publish the test MongoDB instance on host port `27018`, separate from the default local MongoDB port `27017`.
 
-- Windows: `.`\`run-integration-tests-windows.ps1`
+- Windows: `run-integration-tests-windows.ps1`
 - macOS / Linux: `./run-integration-tests-linux.sh`
 
 **Caution:** The integration test clears collections in its dedicated test database. Never set `MONGODB_URI` to production or personal data. Docker integration testing is optional; the normal application can use a locally running MongoDB service.
