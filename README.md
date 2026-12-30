@@ -1,102 +1,268 @@
-# EduTrack – Classroom & Student Management Portal
+# EduTrack — Classroom & Student Management Portal
 
-EduTrack is a Java/Spring Boot REST backend with MongoDB persistence and a Java menu-driven HTTP client.
+A Java-based classroom and student management system built with **Java 17, Spring Boot, REST APIs and MongoDB**. EduTrack provides batch management and student enrollment through a Spring Boot backend and a menu-driven Java HTTP client.
 
-## Requirements
+[![Java](https://img.shields.io/badge/Java-17+-orange)](https://www.oracle.com/java/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen)](https://spring.io/projects/spring-boot)
+[![MongoDB](https://img.shields.io/badge/Database-MongoDB-green)](https://www.mongodb.com/)
+[![API](https://img.shields.io/badge/API-REST-blue)](https://www.ibm.com/think/topics/rest-apis)
+[![Build](https://img.shields.io/badge/Build-Maven-blue)](https://maven.apache.org/)
 
-- JDK 17 or later
-- Docker Desktop with Docker Compose (for the reproducible MongoDB integration test)
-- Internet access the first time Maven Wrapper runs, so it can download Maven and dependencies
+## Overview
 
-## Run the application
+EduTrack helps manage classroom batches and their student enrollments. The application is split into:
 
-1. Start MongoDB locally, or use the included Docker Compose service:
+- **Backend:** Spring Boot REST API with validation, service-layer business rules and MongoDB persistence.
+- **Client:** A menu-driven Java console application that communicates with the backend over HTTP using the JDK `HttpClient`.
 
-   ```bash
-   docker compose up -d mongodb
-   ```
+This repository contains the complete source for both components.
 
-2. Start the backend:
+## Key features
 
-   Windows:
-   ```powershell
-   cd MarvellousFullStackPortal
-   .\mvnw.cmd spring-boot:run
-   ```
+### Batch management
+- Create, view, update and delete classroom batches.
+- Store batch name, fees, schedule, duration and trainer.
+- Prevent deletion of a batch while students are assigned to it.
 
-   macOS/Linux:
-   ```bash
-   cd MarvellousFullStackPortal
-   ./mvnw spring-boot:run
-   ```
+### Student management
+- Enroll students into an existing batch.
+- View all students or filter students by batch.
+- Retrieve, update and delete student records.
+- Validate required fields, email format, contact-number format and enrollment date.
 
-3. Start the Java client in another terminal:
+### Backend and API
+- RESTful endpoints for health checks, batches and students.
+- MongoDB document persistence through Spring Data MongoDB.
+- Centralized JSON error responses for invalid input, missing resources and business-rule conflicts.
+- Unit tests using JUnit 5 and Mockito, plus an opt-in real MongoDB HTTP integration test.
 
-   Windows: run `run-client-windows.bat` from this folder.
-   macOS/Linux: run `./run-client-linux.sh`.
+## Technology stack
 
-The backend defaults to `mongodb://localhost:27017/edutrack` for your existing local MongoDB. The Docker Compose integration-test database is isolated on host port `27018` and uses `mongodb://localhost:27018/edutrack_test`.
+| Area | Technology |
+|---|---|
+| Language | Java 17 |
+| Backend framework | Spring Boot |
+| API | Spring MVC / REST, JSON |
+| Database | MongoDB |
+| Data access | Spring Data MongoDB |
+| Validation | Jakarta Bean Validation |
+| HTTP client | Java `java.net.http.HttpClient` |
+| Build | Maven Wrapper |
+| Testing | JUnit 5, Mockito, Spring Boot Test |
+| Optional integration-test database | MongoDB through Docker Compose |
 
-## Automated backend tests
+## Architecture
 
-Unit tests use JUnit 5 and Mockito and do not require MongoDB. From the project root, run `run-unit-tests-windows.ps1` in PowerShell or `./run-unit-tests-linux.sh` on macOS/Linux. Alternatively, run the commands below from the backend folder:
+```mermaid
+flowchart LR
+    U[User] --> CLI[Java menu-driven client]
+    CLI -->|HTTP / JSON| API[Spring Boot REST API]
+    API --> CTRL[REST Controllers]
+    CTRL --> SVC[Service Layer]
+    SVC --> REPO[Spring Data MongoDB]
+    REPO --> DB[(MongoDB)]
+    CTRL --> ERR[Centralized Exception Handler]
+    ERR -->|JSON error response| CLI
+```
+
+**Request flow:** User action → Java client → HTTP request → REST controller → service/business rules → MongoDB repository → JSON/HTTP response.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for component responsibilities, data model and configuration details.
+
+## Repository structure
+
+```text
+.
+├── EduTrack-Client/
+│   ├── src/main/java/...
+│   └── README.md
+├── MarvellousFullStackPortal/
+│   ├── src/main/java/...
+│   ├── src/main/resources/application.properties
+│   ├── src/test/java/...
+│   ├── pom.xml
+│   └── mvnw / mvnw.cmd
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── API_REFERENCE.md
+│   └── screenshots/
+├── docker-compose.yml
+├── run-backend-windows.bat
+├── run-client-windows.bat
+├── run-unit-tests-windows.ps1
+├── run-integration-tests-windows.ps1
+├── PROJECT_AUDIT.md
+└── TESTING.md
+```
+
+## Getting started
+
+### Prerequisites
+
+- JDK 17 or later.
+- MongoDB running locally, or an available MongoDB connection string.
+- Internet access for the first Maven Wrapper run to download Maven and dependencies.
+
+Docker is **not required** for the normal local run if MongoDB is already installed and running. Docker Compose is included as an optional route for the isolated MongoDB integration-test workflow.
+
+### 1. Start MongoDB
+
+By default, the backend connects to:
+
+```text
+mongodb://localhost:27017/edutrack
+```
+
+Start your local MongoDB service before launching the backend. Alternatively, the repository includes a Docker Compose MongoDB service; see the testing documentation if you choose that route.
+
+### 2. Start the Spring Boot backend
+
+From the repository root:
+
+**Windows PowerShell**
+
+```powershell
+cd .\MarvellousFullStackPortal
+.\mvnw.cmd spring-boot:run
+```
+
+**macOS / Linux**
 
 ```bash
 cd MarvellousFullStackPortal
+./mvnw spring-boot:run
+```
+
+The API listens on port `8080` by default.
+
+Optional environment variables:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MONGODB_URI` | `mongodb://localhost:27017/edutrack` | MongoDB connection string |
+| `SERVER_PORT` | `8080` | Backend HTTP port |
+
+### 3. Check the API
+
+Once the backend is running, open or call:
+
+```text
+GET http://localhost:8080/api/health
+```
+
+Expected response:
+
+```text
+EduTrack API is running
+```
+
+### 4. Run the Java client
+
+Open a **second terminal** at the repository root.
+
+**Windows:** run:
+
+```powershell
+.\run-client-windows.bat
+```
+
+**macOS / Linux:**
+
+```bash
+./run-client-linux.sh
+```
+
+The client displays a menu for batch and student operations. It connects to `http://localhost:8080/api` by default.
+
+The client can also be launched with a custom API base URL; see [EduTrack-Client/README.md](EduTrack-Client/README.md).
+
+## REST API
+
+Base URL: `http://localhost:8080/api`
+
+### Health
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check whether the API is running. |
+
+### Batches
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/batches` | Create a batch. |
+| GET | `/batches` | List all batches. |
+| GET | `/batches/{id}` | Retrieve a batch. |
+| PUT | `/batches/{id}` | Update a batch. |
+| DELETE | `/batches/{id}` | Delete a batch when it has no assigned students. |
+
+### Students
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/students` | Enroll a student in an existing batch. |
+| GET | `/students` | List all students. |
+| GET | `/students/{id}` | Retrieve a student. |
+| GET | `/students/batch/{batchId}` | List students in a batch. |
+| PUT | `/students/{id}` | Update a student. |
+| DELETE | `/students/{id}` | Delete a student. |
+
+For request-body examples, validation rules, response codes and sample cURL commands, see the [REST API reference](docs/API_REFERENCE.md).
+
+## Testing
+
+### Unit tests
+
+Unit tests use JUnit 5 and Mockito and do not require Docker or a running MongoDB instance.
+
+**Windows PowerShell (from repository root):**
+
+```powershell
+.\run-unit-tests-windows.ps1
+```
+
+**macOS / Linux (from repository root):**
+
+```bash
+./run-unit-tests-linux.sh
+```
+
+Alternatively, run Maven directly from the backend folder:
+
+```bash
 ./mvnw test
 ```
 
-On Windows use `mvnw.cmd test`.
+On Windows, use `mvnw.cmd test`.
 
-## Real MongoDB integration test
+### MongoDB integration test
 
-The end-to-end integration test sends HTTP requests to a running Spring Boot server and verifies that batch and student documents are actually persisted, queried, and deleted in MongoDB. It also checks that deleting a batch with assigned students returns HTTP 409.
+The opt-in integration test exercises HTTP requests against a running Spring Boot application and a dedicated MongoDB test database. The provided integration scripts use Docker Compose and publish the test MongoDB instance on host port `27018`, separate from the default local MongoDB port `27017`.
 
-The integration test is disabled during ordinary unit-test runs. To run it against a dedicated local test database:
+- Windows: `.`\`run-integration-tests-windows.ps1`
+- macOS / Linux: `./run-integration-tests-linux.sh`
 
-Windows PowerShell:
-```powershell
-.\run-integration-tests-windows.ps1
-```
+**Caution:** The integration test clears collections in its dedicated test database. Never set `MONGODB_URI` to production or personal data. Docker integration testing is optional; the normal application can use a locally running MongoDB service.
 
-macOS/Linux:
-```bash
-./run-integration-tests-linux.sh
-```
+See [TESTING.md](TESTING.md) for the test scope and [PROJECT_AUDIT.md](PROJECT_AUDIT.md) for the current verification notes. Do not assume tests passed unless you have run them and checked the test reports on your machine.
 
-These scripts start MongoDB using `docker compose`, set `MONGODB_URI` to `edutrack_test`, enable the integration test, and execute the Maven test suite. The integration test clears the collections in that dedicated test database before running. **Never point `MONGODB_URI` at production or personal data.**
+## Screenshots
 
-To stop MongoDB:
-```bash
-docker compose down
-```
+Genuine application screenshots are not yet included. The [screenshot guide](docs/screenshots/README.md) lists the recommended captures and filenames. Add screenshots of the running client using sample data only; do not publish real student contact details or other personal information.
 
-To also delete the local test database volume (destructive):
-```bash
-docker compose down -v
-```
+## Current scope and limitations
 
-## API endpoints
+EduTrack is a portfolio / learning project. The current implementation does not include authentication or authorization, pagination, rate limiting, production audit logging, or production secret management. It should not be presented as a production-secured deployment.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | Backend health |
-| POST | `/api/batches` | Create batch |
-| GET | `/api/batches` | List batches |
-| GET | `/api/batches/{id}` | Get batch |
-| PUT | `/api/batches/{id}` | Update batch |
-| DELETE | `/api/batches/{id}` | Delete empty batch |
-| POST | `/api/students` | Create student |
-| GET | `/api/students` | List students |
-| GET | `/api/students/{id}` | Get student |
-| GET | `/api/students/batch/{batchId}` | List students in batch |
-| PUT | `/api/students/{id}` | Update student |
-| DELETE | `/api/students/{id}` | Delete student |
+## Documentation
 
-Batch deletion is rejected with HTTP 409 while students are assigned to the batch. Delete or reassign those students first.
+- [Architecture](docs/ARCHITECTURE.md)
+- [REST API reference](docs/API_REFERENCE.md)
+- [Java client guide](EduTrack-Client/README.md)
+- [Testing guide](TESTING.md)
+- [Project audit and verification notes](PROJECT_AUDIT.md)
+- [Screenshot capture guide](docs/screenshots/README.md)
 
-## Test scope and honest verification note
+## License
 
-`BatchEntryServiceTest` and `StudentServiceTest` cover service behavior with mocked repositories. `MongoDbIntegrationTest` exercises the real HTTP + Spring Data MongoDB path when explicitly enabled.
-
-The integration test requires Docker and a local MongoDB container. Docker publishes that container on `127.0.0.1:27018`, so it does not conflict with a MongoDB server already using port `27017`. The project ZIP cannot access a MongoDB instance running on another person's computer. Run the included integration script on the target machine to verify that machine's Docker/MongoDB environment.
+No license has been added yet. Contact the repository owner before reusing or redistributing this project.
