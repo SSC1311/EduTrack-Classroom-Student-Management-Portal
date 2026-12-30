@@ -1,0 +1,10 @@
+**/target/
+**/out/
+.idea/
+*.iml
+.DS_Store
+
+# Build and local database artifacts
+**/target/
+**/out/
+.env
